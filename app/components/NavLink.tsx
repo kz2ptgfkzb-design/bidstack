@@ -7,6 +7,7 @@ import {
   ListChecks,
   Settings as SettingsIcon,
   Briefcase,
+  Inbox,
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -16,9 +17,20 @@ const ICONS: Record<string, typeof LayoutDashboard> = {
   ListChecks,
   Settings: SettingsIcon,
   Briefcase,
+  Inbox,
 };
 
-export function NavLink({ href, label, icon }: { href: string; label: string; icon: string }) {
+export function NavLink({
+  href,
+  label,
+  icon,
+  badge,
+}: {
+  href: string;
+  label: string;
+  icon: string;
+  badge?: number;
+}) {
   const pathname = usePathname();
   const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
   const Icon = ICONS[icon] ?? LayoutDashboard;
@@ -33,7 +45,12 @@ export function NavLink({ href, label, icon }: { href: string; label: string; ic
       )}
     >
       <Icon className="h-4 w-4" />
-      {label}
+      <span className="flex-1">{label}</span>
+      {badge !== undefined && badge > 0 && (
+        <span className="h-5 min-w-5 px-1.5 rounded-full bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40 text-[10px] font-bold flex items-center justify-center">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }

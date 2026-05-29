@@ -24,6 +24,8 @@ export default async function SettingsPage() {
             skills: JSON.parse(settings.skills) as string[],
             voiceSamples: settings.voiceSamples,
             pollIntervalMin: settings.pollIntervalMin,
+            autoRespondEnabled: settings.autoRespondEnabled,
+            autoRespondMinutes: settings.autoRespondMinutes,
           }}
         />
       </div>

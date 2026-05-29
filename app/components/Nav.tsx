@@ -9,14 +9,17 @@ import {
   LogOut,
   User,
   ChevronDown,
+  Inbox,
 } from "lucide-react";
 import { NavLink } from "./NavLink";
 import { getAuthState } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 
 const ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/jobs", label: "Jobs", icon: Briefcase },
   { href: "/pipeline", label: "Pipeline", icon: Kanban },
+  { href: "/inbox", label: "Inbox", icon: Inbox },
   { href: "/deals", label: "Deals", icon: ListChecks },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -25,11 +28,14 @@ const SMART_VIEWS = [
   { label: "Replied this week", href: "/deals?filter=replied" },
   { label: "Pending approval", href: "/deals?status=PENDING_APPROVAL" },
   { label: "High value (R 50k+)", href: "/deals?minAmount=50000" },
-  { label: "No reply after 5 days", href: "/deals?filter=no-reply" },
+  { label: "Awaiting reply", href: "/inbox?filter=pending" },
 ];
 
 export async function Nav() {
   const auth = await getAuthState();
+
+  // Unread inbox count (incoming messages where you haven't replied since)
+  const unreadInboxCount = await unreadCount();
 
   return (
     <aside className="w-60 shrink-0 bg-[#0B1220] text-slate-200 flex flex-col">
@@ -55,7 +61,13 @@ export async function Nav() {
 
       <nav className="px-2 py-3 flex flex-col gap-0.5">
         {ITEMS.map((it) => (
-          <NavLink key={it.href} href={it.href} label={it.label} icon={it.icon.name} />
+          <NavLink
+            key={it.href}
+            href={it.href}
+            label={it.label}
+            icon={it.icon.name}
+            badge={it.href === "/inbox" && unreadInboxCount > 0 ? unreadInboxCount : undefined}
+          />
         ))}
       </nav>
 
@@ -98,4 +110,19 @@ export async function Nav() {
       </div>
     </aside>
   );
+}
+
+async function unreadCount(): Promise<number> {
+  // Count bids whose latest message is direction=IN
+  const bids = await prisma.bid.findMany({
+    where: { messages: { some: { direction: "IN" } } },
+    select: {
+      messages: {
+        orderBy: { sentAt: "desc" },
+        take: 1,
+        select: { direction: true },
+      },
+    },
+  });
+  return bids.filter((b) => b.messages[0]?.direction === "IN").length;
 }

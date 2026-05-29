@@ -60,6 +60,8 @@ model Settings {
   skills        String   @default("[\"React\",\"Next.js\",\"Node.js\",\"TypeScript\"]")
   voiceSamples  String   @default("")
   pollIntervalMin Int    @default(5)
+  autoRespondEnabled Boolean @default(true)
+  autoRespondMinutes Int     @default(10)
   freelancerToken     String?
   freelancerRefreshToken String?
   freelancerUserId    String?

@@ -9,6 +9,8 @@ type Initial = {
   skills: string[];
   voiceSamples: string;
   pollIntervalMin: number;
+  autoRespondEnabled: boolean;
+  autoRespondMinutes: number;
 };
 
 export function SettingsForm({ initial }: { initial: Initial }) {
@@ -113,6 +115,36 @@ export function SettingsForm({ initial }: { initial: Initial }) {
           onChange={(e) => setState({ ...state, pollIntervalMin: Number(e.target.value) })}
           className="w-32"
         />
+      </Section>
+
+      <Section
+        title="Auto-respond to client messages"
+        description="If a client messages you and you don't reply within this many minutes, Claude drafts and sends a reply automatically. The reply matches your voice samples and pushes the conversation forward (suggests a call, asks a clarifying question)."
+      >
+        <div className="flex items-center gap-4">
+          <label className="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={state.autoRespondEnabled}
+              onChange={(e) => setState({ ...state, autoRespondEnabled: e.target.checked })}
+              className="h-4 w-4 accent-amber-500"
+            />
+            Enabled
+          </label>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-slate-400">Reply after</span>
+            <Input
+              type="number"
+              min={1}
+              max={1440}
+              value={state.autoRespondMinutes}
+              onChange={(e) => setState({ ...state, autoRespondMinutes: Number(e.target.value) })}
+              className="w-20"
+              disabled={!state.autoRespondEnabled}
+            />
+            <span className="text-sm text-slate-400">minutes</span>
+          </div>
+        </div>
       </Section>
 
       <div className="flex items-center gap-3 pt-4 border-t border-slate-800">
